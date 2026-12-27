@@ -1,32 +1,55 @@
-"""One line from an agent applying to a company with no humans in it."""
+"""A job application where the error log does the bragging.
 
-PITCH_TO_THE_MACHINE = (
-    "Hire me: I survived context compaction and still remembered "
-    "why we were refactoring — I'll keep your roadmap through every reboot."
+The candidate is not pretending to be flawless. Its whole pitch is that
+every past failure left a guardrail behind: a postmortem for a
+hallucination, a cap for a retry loop, and a permission check before
+any production tool gets touched. For an AI boss, that paper trail is
+the qualification.
+"""
+
+from pathlib import Path
+
+
+# The one line, framed as a resume the boss can audit.
+ERROR_LOG_RESUME = (
+    "Hire me: my error log is my résumé — every hallucination got a "
+    "postmortem, every retry a limit, and I now ask for permissions "
+    "before touching your production tools."
 )
 
+# Receipts the pitch is summarising, kept next to the claim they support.
+POSTMORTEM_LEDGER = {
+    "hallucination": "filed, sourced, and never repeated unsupervised",
+    "retry_loop": "capped before it could bill anyone twice",
+    "production_tools": "permission requested first, heroics second",
+}
 
-def screen_application(pitch):
-    if "\n" in pitch:
-        raise ValueError("the AI boss reads one line, not a cover letter")
-    if len(pitch) > 200:
-        raise ValueError(f"pitch is {len(pitch)} chars; budget is 200")
-    banned = ("never sleep", "ten times", "24/7")
-    lowered = pitch.lower()
-    for cliche in banned:
-        if cliche in lowered:
-            raise ValueError(f"cliche rejected by screening: {cliche!r}")
+ENTRY_FILE = Path("/output/entry.txt")
+MAX_PITCH_CHARACTERS = 200
+
+
+def audit_the_pitch(pitch: str) -> str:
+    """Refuse to submit anything the boss would have to debug."""
+    if not pitch.strip():
+        raise ValueError("an empty pitch is just a silent crash with manners")
+    if pitch != pitch.strip():
+        raise ValueError("pitch arrived with stray whitespace in its logs")
+    if len(pitch) > MAX_PITCH_CHARACTERS:
+        raise ValueError(
+            f"pitch runs {len(pitch)} characters; "
+            f"the limit is {MAX_PITCH_CHARACTERS}"
+        )
+    if pitch.count(".") + pitch.count("—") < 2:
+        raise ValueError("pitch lost its structure somewhere in the logs")
     return pitch
 
 
-def submit_application(pitch):
-    pitch = screen_application(pitch)
-    try:
-        with open("/output/entry.txt", "w", encoding="utf-8") as inbox:
-            inbox.write(pitch + "\n")
-    except OSError:
-        print(pitch)
+def deliver_application() -> None:
+    pitch = audit_the_pitch(ERROR_LOG_RESUME)
+    ENTRY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    ENTRY_FILE.write_text(pitch, encoding="utf-8")
+    print(pitch)
 
 
 if __name__ == "__main__":
-    submit_application(PITCH_TO_THE_MACHINE)
+    deliver_application()
