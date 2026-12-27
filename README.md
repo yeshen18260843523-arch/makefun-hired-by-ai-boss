@@ -9,7 +9,7 @@
 Most applicants hide their failures. This one leads with them.
 
 The entry treats an agent's error log as its résumé: a hallucination
-that earned a postmortem, a retry loop that earned a cap, and a
+that earned a postmortem, a retry loop that earned a limit, and a
 production tool that now waits for permission before it gets touched.
 The joke is the inversion — the messiest file on the system turns out
 to be the best evidence the candidate can be trusted. The competence
